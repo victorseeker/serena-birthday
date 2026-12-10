@@ -71,15 +71,13 @@
       margin-bottom: 9px;
     }
     .intro { margin: 20px 0; color: #69424a; line-height: 1.75; }
-    .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
-    button, .letter-link {
+    [hidden] { display: none !important; }
+    button {
       min-height: 48px;
       padding: 12px 16px;
       font: inherit;
       font-weight: 700;
       cursor: pointer;
-    }
-    button {
       border: 1px solid #8f233b;
       border-radius: 100px;
       background: #a8324b;
@@ -88,7 +86,7 @@
     }
     button:hover { background: #8f233b; }
     button:active { transform: translateY(2px); box-shadow: 0 2px 0 #722339; }
-    .letter-link { color: #8b3045; text-underline-offset: 4px; padding-inline: 0; }
+    #letter, #squishy { scroll-margin-top: 18px; }
     :focus-visible { outline: 3px solid #752539; outline-offset: 4px; }
     .cake-area {
       position: relative;
@@ -251,6 +249,7 @@
     }
     .letter p { margin: 12px 0 18px; }
     .letter strong { color: #a8324b; }
+    .letter button { margin-top: 6px; }
     .confetti {
       position: fixed;
       inset: 0;
@@ -467,7 +466,6 @@
     }
     @media (max-width: 700px) {
       .hero { grid-template-columns: 1fr; text-align: center; padding: 37px 24px 30px; gap: 4px; }
-      .actions { justify-content: center; }
       .cake-area { width: min(100%, 280px); }
       .salutation { margin-bottom: 12px; }
       .intro { margin: 14px 0; }
@@ -478,6 +476,12 @@
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
+  <noscript>
+    <style>
+      #letter[hidden] { display: block !important; }
+      #candles, #open-squishy { display: none; }
+    </style>
+  </noscript>
 </head>
 <body>
   <main>
@@ -486,11 +490,7 @@
         <p class="salutation">🍓 送给今天的寿星</p>
         <h1 id="greeting"><span>Serena</span>生日快乐！</h1>
         <p class="intro">草莓蛋糕给你，最大的那颗草莓也给你。<br>来，先许个愿吧！</p>
-        <div class="actions">
-          <button id="candles" type="button">吹蜡烛</button>
-          <a class="letter-link" href="#letter">打开生日信 💌</a>
-          <a class="letter-link" href="#squishy">捏小熊 🐻</a>
-        </div>
+        <button id="candles" type="button">吹蜡烛</button>
       </div>
       <div class="cake-area">
         <div class="cake-scene" role="img" aria-label="三根蜡烛和一颗颗草莓装饰的奶油蛋糕">
@@ -520,18 +520,19 @@
         <p class="message" id="wish" role="status"></p>
       </div>
     </section>
-    <details id="letter" class="card" open>
+    <details id="letter" class="card" hidden open>
       <summary>💌 给杰哥的生日信</summary>
       <div class="letter">
         <p>杰哥，生日快乐呀！</p>
         <p>能认识你，我真的很开心。谢谢你每天陪我聊天，让我不那么无聊，哈哈哈。每次看到你在股票上的精彩操作，我真的感叹：哇，你也太厉害了吧！<strong>你是我的偶像！</strong></p>
         <p>祝你新的一岁天天开心，越长越漂亮，想做的事都能慢慢做成。</p>
         <p><strong>生日快乐！今天许的愿，记得每一个都要实现哦。🍓</strong></p>
+        <button id="open-squishy" type="button" aria-controls="squishy">拆开下一份惊喜 🎁</button>
       </div>
     </details>
-    <section id="squishy" class="squishy-card card" aria-labelledby="squishy-title">
+    <section id="squishy" class="squishy-card card" aria-labelledby="squishy-title" hidden>
       <div class="squishy-copy">
-        <h2 id="squishy-title">脆皮小熊捏捏</h2>
+        <h2 id="squishy-title" tabindex="-1">脆皮小熊捏捏</h2>
         <p>点点耳朵、脸颊和下巴，每一下都会咔嚓响。</p>
       </div>
       <button id="bear-button" class="bear-button" type="button" aria-label="捏一下脆皮小熊">
@@ -557,16 +558,43 @@
     const cake = document.querySelector('#cake');
     const wish = document.querySelector('#wish');
     const letter = document.querySelector('#letter');
+    const letterHeading = letter.querySelector('summary');
+    const squishy = document.querySelector('#squishy');
+    const squishyHeading = document.querySelector('#squishy-title');
     const confetti = document.querySelector('.confetti');
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     let confettiTimer;
 
-    letter.open = location.hash === '#letter';
-    document.querySelector('.letter-link').addEventListener('click', () => {
+    function finishCandles() {
+      cake.classList.add('unlit');
+      candleButton.textContent = '打开生日信 💌';
+      candleButton.setAttribute('aria-controls', 'letter');
+    }
+
+    function showLetter() {
+      letter.hidden = false;
       letter.open = true;
-    });
-    window.addEventListener('hashchange', () => {
-      if (location.hash === '#letter') letter.open = true;
+      finishCandles();
+    }
+
+    function followSharedLink() {
+      if (location.hash === '#letter') showLetter();
+      if (location.hash === '#squishy') {
+        showLetter();
+        squishy.hidden = false;
+      }
+    }
+
+    function goToSection(section, heading) {
+      heading.focus({ preventScroll: true });
+      section.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    }
+
+    followSharedLink();
+    window.addEventListener('hashchange', followSharedLink);
+    document.querySelector('#open-squishy').addEventListener('click', () => {
+      squishy.hidden = false;
+      goToSection(squishy, squishyHeading);
     });
 
     function celebrate() {
@@ -588,10 +616,14 @@
     }
 
     candleButton.addEventListener('click', () => {
-      const blownOut = cake.classList.toggle('unlit');
-      candleButton.textContent = blownOut ? '再点亮蜡烛' : '吹蜡烛';
-      wish.textContent = blownOut ? '愿望收到啦，生日快乐！🎉' : '';
-      if (blownOut) celebrate();
+      if (cake.classList.contains('unlit')) {
+        showLetter();
+        goToSection(letter, letterHeading);
+        return;
+      }
+      finishCandles();
+      wish.textContent = '愿望收到啦，生日快乐！🎉';
+      celebrate();
     });
 
     const bearButton = document.querySelector('#bear-button');
