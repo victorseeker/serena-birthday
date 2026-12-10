@@ -357,14 +357,14 @@
       display: block;
       width: 72%;
       aspect-ratio: 1.08;
-      transform-origin: 50% 56%;
+      transform-origin: var(--pin-x, 50%) var(--pin-y, 50%);
     }
     .bear-face {
       position: absolute;
       inset: 0;
       transition: transform .17s ease-out;
     }
-    .is-squeezed .bear-face { transform: translate(var(--face-x, 0px), var(--face-y, 4px)) scale(1.07, .77); }
+    .is-squeezed .bear-face { transform: translate(var(--face-x, 0px), var(--face-y, 4px)) scale(.9, .84); }
     .bear-ear, .bear-head {
       position: absolute;
       border: 2px solid #9d554a;
@@ -389,6 +389,7 @@
     .bear-head {
       inset: 18% 3% 6%;
       overflow: hidden;
+      border-radius: 46% 46% 42% 42% / 54% 54% 43% 43%;
       border-radius: var(--head-shape, 46% 46% 42% 42% / 54% 54% 43% 43%);
       background:
         radial-gradient(ellipse at var(--pin-x, 50%) var(--pin-y, 50%), rgb(158 89 45 / var(--dent, 0)), transparent 42%),
@@ -406,7 +407,7 @@
       transform: rotate(-21deg);
       content: "";
     }
-    .bear-eye, .bear-cheek, .bear-muzzle, .bear-nose, .bear-mouth { position: absolute; }
+    .bear-eye, .bear-cheek, .bear-muzzle, .bear-nose, .bear-mouth, .bear-cracks { position: absolute; }
     .bear-eye {
       top: 43%;
       width: 6%;
@@ -448,8 +449,47 @@
       border-bottom: 2px solid #5a3031;
       border-radius: 50%;
     }
-    .bear-button.is-flat .bear-head { border-radius: 48% 47% 46% 42% / 57% 57% 38% 40%; }
-    .bear-button.is-flat .bear-ear { transform: translateY(18%) rotate(-14deg) scale(1.09, .79); }
+    .bear-cracks {
+      inset: 0;
+      opacity: var(--wear, 0);
+      transition: opacity .18s;
+    }
+    .bear-cracks::before, .bear-cracks::after {
+      position: absolute;
+      inset: 0;
+      background: #88503b;
+      clip-path: polygon(67% 0, 61% 17%, 67% 24%, 57% 34%, 63% 47%, 54% 35%, 64% 24%, 59% 18%, 65% 0, 65% 0);
+      content: "";
+    }
+    .bear-cracks::after { transform: rotate(168deg) scale(.85); }
+    .is-squeezed .bear-cracks { opacity: .68; }
+    .pressure-marks { position: absolute; inset: 0; pointer-events: none; }
+    .pressure-mark {
+      position: absolute;
+      top: var(--mark-y);
+      left: var(--mark-x);
+      width: var(--mark-size);
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%) rotate(var(--mark-angle));
+      border-radius: 50%;
+      background: radial-gradient(ellipse, #8d4d3557, #af68442b 44%, transparent 70%);
+    }
+    .pressure-mark::after {
+      position: absolute;
+      inset: 8%;
+      background: #7d462c;
+      clip-path: polygon(8% 5%, 36% 36%, 48% 34%, 53% 48%, 78% 55%, 66% 67%, 91% 86%, 60% 72%, 61% 62%, 46% 55%, 41% 44%, 28% 40%);
+      content: "";
+    }
+    .bear-button[data-damage="cracked"] .bear-head {
+      border-radius: var(--head-shape, 49% 37% 49% 37% / 53% 58% 38% 45%);
+    }
+    .bear-button[data-damage="crushed"] .bear-head {
+      border-radius: 33% 54% 22% 26% / 32% 32% 40% 30%;
+      clip-path: polygon(0 38%, 7% 13%, 15% 18%, 24% 7%, 35% 14%, 44% 0, 54% 18%, 67% 9%, 72% 26%, 88% 9%, 94% 27%, 100% 44%, 97% 79%, 87% 90%, 67% 98%, 31% 100%, 4% 84%);
+    }
+    .bear-button[data-damage="crushed"] .bear-face { transform: translate(-10%, 10%) rotate(-12deg) scale(.78, .54); opacity: .73; }
+    .bear-button[data-damage="crushed"] .bear-ear { transform: scale(.68) rotate(-25deg); }
     .bear-button:disabled { cursor: default; }
     .bear-bag {
       position: absolute;
@@ -485,6 +525,21 @@
     }
     .bear-sprinkles span:nth-child(2) { color: #688d78; }
     .bear-sprinkles span:nth-child(3) { color: #816e97; }
+    .bear-crumbs { position: absolute; z-index: 2; inset: 0; overflow: hidden; border-radius: 35px; pointer-events: none; }
+    .bear-crumbs i {
+      position: absolute;
+      top: var(--crumb-y);
+      left: var(--crumb-x);
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      background: #c47d49;
+      animation: bear-crumb .29s ease-out both;
+    }
+    @keyframes bear-crumb {
+      from { opacity: 1; }
+      to { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--spin)) scale(.48); }
+    }
     @media (max-width: 700px) {
       .hero { grid-template-columns: 1fr; text-align: center; padding: 37px 24px 30px; gap: 4px; }
       .cake-area { width: min(100%, 280px); }
@@ -564,7 +619,7 @@
     <section id="squishy" class="squishy-card card" aria-labelledby="squishy-title" hidden>
       <div class="squishy-copy">
         <h2 id="squishy-title" tabindex="-1">脆皮小熊捏捏</h2>
-        <p>连点小熊，把它越捏越扁。</p>
+        <p>连点几下，把小熊的脆壳捏碎。</p>
         <p id="bear-progress" role="status" hidden></p>
         <button id="reset-bear" type="button" hidden>再来一只 🐻</button>
       </div>
@@ -577,9 +632,12 @@
               <i class="bear-cheek left"></i><i class="bear-cheek right"></i>
               <span class="bear-muzzle"><i class="bear-nose"></i><i class="bear-mouth"></i></span>
             </span>
+            <i class="bear-cracks"></i>
+            <span class="pressure-marks"></span>
           </span>
         </span>
         <span class="bear-bag" aria-hidden="true"><span class="bear-sprinkles"><span>✦</span><span>✿</span><span>✦</span></span></span>
+        <span class="bear-crumbs" aria-hidden="true"></span>
       </button>
       <p class="squishy-note">笑死 虽然没有真的爽 凑合捏捏吧</p>
     </section>
@@ -667,9 +725,11 @@
       [bearShape.querySelector('.bear-cheek.right'), .72, .59, .67],
       [bearShape.querySelector('.bear-muzzle'), .50, .63, .73],
     ];
+    const bearCrumbs = document.querySelector('.bear-crumbs');
+    const pressureMarks = document.querySelector('.pressure-marks');
     const bearProgress = document.querySelector('#bear-progress');
     const resetBearButton = document.querySelector('#reset-bear');
-    const pressesToFlatten = 8;
+    const pressesToCrush = 8;
     const crunchBytes = fetch('./crunch.wav')
       .then((response) => response.ok ? response.arrayBuffer() : null)
       .catch(() => null);
@@ -698,6 +758,16 @@
       }).catch(() => {});
     }
 
+    function leavePressureMark(x, y) {
+      const mark = document.createElement('i');
+      mark.className = 'pressure-mark';
+      mark.style.setProperty('--mark-x', Math.min(88, Math.max(12, (x - .14) * 140)) + '%');
+      mark.style.setProperty('--mark-y', Math.min(88, Math.max(9, (y - .22) * 145)) + '%');
+      mark.style.setProperty('--mark-size', Math.min(64, 19 + squeezeCount * 4) + '%');
+      mark.style.setProperty('--mark-angle', (squeezeCount * 49 % 130 - 65) + 'deg');
+      pressureMarks.append(mark);
+    }
+
     function deformFace(x, y, strength) {
       const left = Math.max(0, .5 - x) * strength * 52;
       const right = Math.max(0, x - .5) * strength * 52;
@@ -724,7 +794,9 @@
       pressureX = x;
       pressureY = y;
       squeezeCount += 1;
-      deformFace(x, y, 1.4);
+      leavePressureMark(x, y);
+      deformFace(x, y, 1.25);
+      if (squeezeCount >= 4) bearButton.dataset.damage = 'cracked';
       const side = x - .5;
       const height = y - .5;
       bearButton.style.setProperty('--pin-x', x * 100 + '%');
@@ -732,48 +804,62 @@
       bearButton.style.setProperty('--face-x', -side * 27 + 'px');
       bearButton.style.setProperty('--face-y', -height * 20 + 'px');
       bearButton.style.setProperty('--bag-angle', -side * 16 + 'deg');
-      bearButton.style.setProperty('--dent', .16);
+      bearButton.style.setProperty('--wear', Math.min(.28, squeezeCount * .025));
+      bearButton.style.setProperty('--dent', .38);
       bearButton.classList.add('is-squeezed');
-      const progress = squeezeCount / pressesToFlatten;
-      const squashed = `translate(${-side * 29}px, ${21 - height * 22 + progress * 25}px) skewX(${side * 24}deg) scale(${1.16 + progress * .12}, ${.49 - progress * .37})`;
+      if (reducedMotion.matches) return;
+      const vertical = Math.abs(height) >= Math.abs(side);
+      const collapse = squeezeCount / pressesToCrush * .21;
+      const squashed = `translate(${-side * 26}px, ${-height * 18 + collapse * 30}px) skewX(${side * 19}deg) scale(${vertical ? 1.14 : .65}, ${(vertical ? .60 : 1.02) - collapse})`;
       bearAnimation?.cancel();
-      if (reducedMotion.matches) {
-        bearShape.style.transform = squashed;
-        return;
-      }
       bearAnimation = bearShape.animate([
         { transform: bearShape.style.transform || 'scale(1.03, 1.02)' },
         { transform: squashed },
-      ], { duration: 85, easing: 'cubic-bezier(.18,.88,.42,1)', fill: 'forwards' });
+      ], { duration: 72, easing: 'cubic-bezier(.18,.88,.42,1)', fill: 'forwards' });
+      const crumbs = document.createDocumentFragment();
+      const crumbCount = squeezeCount === pressesToCrush ? 16 : 7;
+      for (let index = 0; index < crumbCount; index += 1) {
+        const crumb = document.createElement('i');
+        const angle = index / crumbCount * 2 * Math.PI + Math.random() * .48;
+        const distance = 24 + Math.random() * 27;
+        crumb.style.setProperty('--crumb-x', x * 100 + '%');
+        crumb.style.setProperty('--crumb-y', y * 100 + '%');
+        crumb.style.setProperty('--x', Math.cos(angle) * distance + 'px');
+        crumb.style.setProperty('--y', Math.sin(angle) * distance + 'px');
+        crumb.style.setProperty('--spin', (index - 2) * 60 + 'deg');
+        crumb.addEventListener('animationend', () => crumb.remove(), { once: true });
+        crumbs.append(crumb);
+      }
+      bearCrumbs.append(crumbs);
+      while (bearCrumbs.childElementCount > 45) bearCrumbs.firstElementChild.remove();
     }
 
     function releaseBear() {
       clearTimeout(bearReleaseTimer);
-      const remainingPress = Math.max(0, 92 - (performance.now() - pressStarted));
+      const remainingPress = Math.max(0, 78 - (performance.now() - pressStarted));
       bearReleaseTimer = setTimeout(() => {
         bearButton.classList.remove('is-squeezed');
-        const progress = squeezeCount / pressesToFlatten;
-        const flat = squeezeCount === pressesToFlatten;
-        bearButton.style.setProperty('--dent', progress * .12);
-        deformFace(pressureX, pressureY, .2 + progress * .52);
-        const height = 1 - .83 * progress ** 1.18;
-        const width = 1 + (1 - height) * .26;
-        const drop = (1 - height) * 67;
+        bearButton.style.setProperty('--dent', Math.min(.21, squeezeCount * .018));
+        const crushed = squeezeCount === pressesToCrush;
+        deformFace(pressureX, pressureY, crushed ? .5 : Math.min(.52, .095 + squeezeCount * .065));
+        const height = crushed ? .35 : 1 - squeezeCount * .034;
+        const width = 1 + (1 - height) * .17;
+        const drop = (1 - height) * 53;
         const restingShape = `translateY(${drop}px) scale(${width}, ${height})`;
         const pressed = getComputedStyle(bearShape).transform;
         bearAnimation?.cancel();
         bearShape.style.transform = restingShape;
-        if (flat) {
-          bearButton.classList.add('is-flat');
+        if (crushed) {
+          bearButton.dataset.damage = 'crushed';
           bearButton.disabled = true;
           bearProgress.hidden = false;
-          bearProgress.textContent = '压成小熊饼啦！';
+          bearProgress.textContent = '咔嚓！脆壳捏碎啦。';
           resetBearButton.hidden = false;
         }
         if (reducedMotion.matches) return;
         bearAnimation = bearShape.animate([
           { transform: pressed },
-          { transform: `translateY(${drop * .86}px) scale(${width - .055}, ${height + .105})`, offset: .57 },
+          { transform: `translateY(${drop * .88}px) scale(${width - .04}, ${height + .085})`, offset: .57 },
           { transform: restingShape },
         ], { duration: 195, easing: 'ease-out' });
       }, remainingPress);
@@ -784,13 +870,15 @@
       bearAnimation?.cancel();
       squeezeCount = 0;
       playOnRelease = false;
-      bearButton.classList.remove('is-flat');
+      delete bearButton.dataset.damage;
       bearShape.style.removeProperty('transform');
-      for (const property of ['--dent', '--pin-x', '--pin-y', '--head-shape']) {
+      for (const property of ['--dent', '--wear', '--pin-x', '--pin-y', '--head-shape']) {
         bearButton.style.removeProperty(property);
       }
       for (const [feature] of faceFeatures) feature.style.removeProperty('--feature-shape');
       bearButton.disabled = false;
+      pressureMarks.replaceChildren();
+      bearCrumbs.replaceChildren();
       bearProgress.hidden = true;
       bearProgress.textContent = '';
       resetBearButton.hidden = true;
@@ -798,7 +886,7 @@
     });
 
     bearButton.addEventListener('pointerdown', (event) => {
-      if (!event.isPrimary || event.button !== 0 || squeezeCount >= pressesToFlatten) return;
+      if (!event.isPrimary || event.button !== 0 || squeezeCount >= pressesToCrush) return;
       bearButton.setPointerCapture(event.pointerId);
       const area = bearButton.getBoundingClientRect();
       const x = Math.min(.92, Math.max(.08, (event.clientX - area.left) / area.width));
@@ -811,7 +899,7 @@
     bearButton.addEventListener('pointerup', (event) => {
       if (!event.isPrimary) return;
       if (playOnRelease) playCrunch();
-      if (event.pointerType !== 'mouse' && squeezeCount <= pressesToFlatten) navigator.vibrate?.(squeezeCount === pressesToFlatten ? 29 : 15);
+      if (event.pointerType !== 'mouse' && squeezeCount <= pressesToCrush) navigator.vibrate?.(squeezeCount === pressesToCrush ? 29 : 15);
       playOnRelease = false;
       releaseBear();
     });
@@ -821,7 +909,7 @@
       releaseBear();
     });
     bearButton.addEventListener('click', (event) => {
-      if (event.detail !== 0 || squeezeCount >= pressesToFlatten) return;
+      if (event.detail !== 0 || squeezeCount >= pressesToCrush) return;
       squeezeBear(.5, .63);
       playCrunch();
       releaseBear();
