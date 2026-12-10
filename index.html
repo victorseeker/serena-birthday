@@ -269,6 +269,164 @@
       animation: fall var(--time) var(--delay) ease-in both;
     }
     @keyframes fall { to { transform: translate(var(--drift), 108dvh) rotate(620deg); } }
+    .squishy-card {
+      display: grid;
+      grid-template-columns: 1fr minmax(220px, 320px);
+      align-items: center;
+      gap: 16px;
+      margin-top: 28px;
+      padding: 26px clamp(24px, 6vw, 74px);
+    }
+    .squishy-copy h2 {
+      margin: 0;
+      color: #91364b;
+      font-size: clamp(1.3rem, 4vw, 2rem);
+    }
+    .squishy-copy p { margin: 10px 0 0; color: #69424a; line-height: 1.7; }
+    .bear-button, .bear-button:hover, .bear-button:active {
+      position: relative;
+      display: grid;
+      width: min(100%, 250px);
+      min-height: 0;
+      aspect-ratio: 1.16;
+      place-items: center;
+      justify-self: center;
+      padding: 0;
+      border: 0;
+      border-radius: 35px;
+      background: radial-gradient(ellipse, #fbd9dc 0%, transparent 71%);
+      box-shadow: none;
+      transform: none;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bear-button::before {
+      position: absolute;
+      inset: 79% 17% 9%;
+      border-radius: 50%;
+      background: #b4666e36;
+      filter: blur(6px);
+      content: "";
+    }
+    .bear {
+      position: relative;
+      display: block;
+      width: 76%;
+      aspect-ratio: 1.08;
+      transform-origin: 50% 83%;
+      transition: transform .32s cubic-bezier(.2, 1.75, .52, 1);
+    }
+    .bear-button.is-squeezed .bear {
+      transform: translateY(10%) scale(1.14, .67);
+      transition: transform .13s ease-out;
+    }
+    .bear-ear, .bear-head {
+      position: absolute;
+      border: 2px solid #9d554a;
+      background: #e7a575;
+      box-shadow: inset 4px 5px #ffe4c280, inset -5px -7px #ad644448;
+    }
+    .bear-ear {
+      top: 4%;
+      width: 30%;
+      height: 31%;
+      border-radius: 50%;
+    }
+    .bear-ear::after {
+      position: absolute;
+      inset: 24%;
+      border-radius: 50%;
+      background: #e38387;
+      content: "";
+    }
+    .bear-ear:first-child { left: 5%; }
+    .bear-ear:nth-child(2) { right: 5%; }
+    .bear-head {
+      inset: 18% 3% 6%;
+      overflow: hidden;
+      border-radius: 46% 46% 42% 42% / 54% 54% 43% 43%;
+      background: linear-gradient(146deg, #f9ca92, #e7a575 58%, #d78f6c);
+    }
+    .bear-head::before {
+      position: absolute;
+      top: 13%;
+      left: 16%;
+      width: 30%;
+      height: 9%;
+      border-radius: 50%;
+      background: #ffedc8b0;
+      transform: rotate(-21deg);
+      content: "";
+    }
+    .bear-eye, .bear-cheek, .bear-muzzle, .bear-nose, .bear-mouth, .bear-cracks { position: absolute; }
+    .bear-eye {
+      top: 43%;
+      width: 6%;
+      height: 10%;
+      border-radius: 50%;
+      background: #4e2a2a;
+    }
+    .bear-eye.left { left: 28%; }
+    .bear-eye.right { right: 28%; }
+    .is-squeezed .bear-eye { transform: scaleY(.44); }
+    .bear-cheek {
+      top: 57%;
+      width: 13%;
+      height: 8%;
+      border-radius: 50%;
+      background: #df7780b0;
+    }
+    .bear-cheek.left { left: 14%; }
+    .bear-cheek.right { right: 14%; }
+    .bear-muzzle {
+      inset: 51% 33% 14%;
+      border-radius: 50%;
+      background: #ffe0b4;
+    }
+    .bear-nose {
+      inset: 19% 34% auto;
+      height: 28%;
+      border-radius: 48% 48% 65% 65%;
+      background: #5a3031;
+    }
+    .bear-mouth {
+      top: 42%;
+      left: 34%;
+      width: 32%;
+      height: 29%;
+      border-bottom: 2px solid #5a3031;
+      border-radius: 50%;
+    }
+    .bear-cracks {
+      inset: 0;
+      opacity: 0;
+      transition: opacity .18s;
+    }
+    .bear-cracks::before, .bear-cracks::after {
+      position: absolute;
+      inset: 0;
+      background: #88503b;
+      clip-path: polygon(67% 0, 61% 17%, 67% 24%, 57% 34%, 63% 47%, 54% 35%, 64% 24%, 59% 18%, 65% 0, 65% 0);
+      content: "";
+    }
+    .bear-cracks::after { transform: rotate(168deg) scale(.85); }
+    .is-squeezed .bear-cracks { opacity: .9; }
+    .bear-crumbs { position: absolute; inset: 0; pointer-events: none; }
+    .bear-crumbs i {
+      position: absolute;
+      top: 58%;
+      left: 50%;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      background: #c47d49;
+      animation: bear-crumb .48s ease-out both;
+    }
+    @keyframes bear-crumb {
+      from { opacity: 1; }
+      to { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--spin)) scale(.48); }
+    }
     @media (max-width: 700px) {
       .hero { grid-template-columns: 1fr; text-align: center; padding: 37px 24px 30px; gap: 4px; }
       .actions { justify-content: center; }
@@ -276,6 +434,7 @@
       .salutation { margin-bottom: 12px; }
       .intro { margin: 14px 0; }
       .message { margin-top: -1.5em; }
+      .squishy-card { grid-template-columns: 1fr; gap: 2px; padding: 25px 24px 14px; text-align: center; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -292,6 +451,7 @@
         <div class="actions">
           <button id="candles" type="button">吹蜡烛</button>
           <a class="letter-link" href="#letter">打开生日信 💌</a>
+          <a class="letter-link" href="#squishy">捏小熊 🐻</a>
         </div>
       </div>
       <div class="cake-area">
@@ -331,6 +491,24 @@
         <p><strong>生日快乐！今天许的愿，记得每一个都要实现哦。🍓</strong></p>
       </div>
     </details>
+    <section id="squishy" class="squishy-card card" aria-labelledby="squishy-title">
+      <div class="squishy-copy">
+        <h2 id="squishy-title">脆皮小熊捏捏</h2>
+        <p>按住小熊，听脆壳咔嚓响。</p>
+      </div>
+      <button id="bear-button" class="bear-button" type="button" aria-label="捏一下脆皮小熊">
+        <span class="bear" aria-hidden="true">
+          <i class="bear-ear"></i><i class="bear-ear"></i>
+          <span class="bear-head">
+            <i class="bear-eye left"></i><i class="bear-eye right"></i>
+            <i class="bear-cheek left"></i><i class="bear-cheek right"></i>
+            <span class="bear-muzzle"><i class="bear-nose"></i><i class="bear-mouth"></i></span>
+            <i class="bear-cracks"></i>
+          </span>
+        </span>
+        <span class="bear-crumbs" aria-hidden="true"></span>
+      </button>
+    </section>
   </main>
   <div class="confetti" aria-hidden="true"></div>
   <script>
@@ -373,6 +551,96 @@
       candleButton.textContent = blownOut ? '再点亮蜡烛' : '吹蜡烛';
       wish.textContent = blownOut ? '愿望收到啦，生日快乐！🎉' : '';
       if (blownOut) celebrate();
+    });
+
+    const bearButton = document.querySelector('#bear-button');
+    const bearCrumbs = document.querySelector('.bear-crumbs');
+    let bearAudio;
+    let bearNoise;
+    let bearReleaseTimer;
+    let crumbTimer;
+    let playOnRelease = false;
+
+    function playCrunch() {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return;
+      bearAudio ??= new Audio();
+      if (!bearNoise) {
+        bearNoise = bearAudio.createBuffer(1, Math.ceil(bearAudio.sampleRate * .08), bearAudio.sampleRate);
+        const samples = bearNoise.getChannelData(0);
+        for (let index = 0; index < samples.length; index += 1) {
+          samples[index] = Math.random() * 2 - 1;
+        }
+      }
+      bearAudio.resume().then(() => {
+        const start = bearAudio.currentTime;
+        const cracks = [[0, .045, 1950, .37], [.026, .035, 3150, .26], [.064, .038, 2440, .17], [.103, .029, 3950, .12]];
+        for (const [offset, length, pitch, volume] of cracks) {
+          const sound = bearAudio.createBufferSource();
+          const filter = bearAudio.createBiquadFilter();
+          const envelope = bearAudio.createGain();
+          const onset = start + offset;
+          sound.buffer = bearNoise;
+          filter.type = 'bandpass';
+          filter.frequency.value = pitch * (.91 + Math.random() * .18);
+          filter.Q.value = .72;
+          envelope.gain.setValueAtTime(.001, onset);
+          envelope.gain.exponentialRampToValueAtTime(volume, onset + .002);
+          envelope.gain.exponentialRampToValueAtTime(.001, onset + length);
+          sound.connect(filter).connect(envelope).connect(bearAudio.destination);
+          sound.start(onset);
+          sound.stop(onset + length);
+        }
+      }).catch(() => {});
+    }
+
+    function squeezeBear() {
+      bearButton.classList.add('is-squeezed');
+      if (reducedMotion.matches) return;
+      const crumbs = document.createDocumentFragment();
+      for (let index = 0; index < 9; index += 1) {
+        const crumb = document.createElement('i');
+        const angle = index / 8 * Math.PI;
+        const distance = 65 + Math.random() * 43;
+        crumb.style.setProperty('--x', Math.cos(angle) * distance + 'px');
+        crumb.style.setProperty('--y', -Math.sin(angle) * distance + 'px');
+        crumb.style.setProperty('--spin', (index - 4) * 60 + 'deg');
+        crumbs.append(crumb);
+      }
+      bearCrumbs.replaceChildren(crumbs);
+      clearTimeout(crumbTimer);
+      crumbTimer = setTimeout(() => bearCrumbs.replaceChildren(), 500);
+    }
+
+    function releaseBear() {
+      clearTimeout(bearReleaseTimer);
+      bearButton.classList.remove('is-squeezed');
+    }
+
+    bearButton.addEventListener('pointerdown', (event) => {
+      if (!event.isPrimary || event.button !== 0) return;
+      clearTimeout(bearReleaseTimer);
+      bearButton.setPointerCapture(event.pointerId);
+      squeezeBear();
+      // Browsers such as Safari grant touch audio activation on release.
+      playOnRelease = event.pointerType !== 'mouse' && bearAudio?.state !== 'running';
+      if (!playOnRelease) playCrunch();
+    });
+    bearButton.addEventListener('pointerup', (event) => {
+      if (!event.isPrimary) return;
+      if (playOnRelease) playCrunch();
+      playOnRelease = false;
+    });
+    bearButton.addEventListener('lostpointercapture', () => {
+      bearReleaseTimer = setTimeout(releaseBear, 120);
+    });
+    bearButton.addEventListener('pointercancel', releaseBear);
+    bearButton.addEventListener('click', (event) => {
+      if (event.detail !== 0) return;
+      clearTimeout(bearReleaseTimer);
+      squeezeBear();
+      playCrunch();
+      bearReleaseTimer = setTimeout(releaseBear, 230);
     });
   </script>
 </body>
