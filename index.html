@@ -348,10 +348,11 @@
       inset: 18% 3% 6%;
       overflow: hidden;
       border-radius: 46% 46% 42% 42% / 54% 54% 43% 43%;
+      border-radius: var(--head-shape, 46% 46% 42% 42% / 54% 54% 43% 43%);
       background:
         radial-gradient(ellipse at var(--pin-x, 50%) var(--pin-y, 50%), rgb(158 89 45 / var(--dent, 0)), transparent 42%),
         linear-gradient(146deg, #ffdc8c, #efb368 58%, #d78f5d);
-      transition: border-radius .22s ease-out, background-color .22s ease-out;
+      transition: border-radius .12s ease-out, background-color .22s ease-out;
     }
     .bear-head::before {
       position: absolute;
@@ -374,7 +375,10 @@
     }
     .bear-eye.left { left: 28%; }
     .bear-eye.right { right: 28%; }
-    .is-squeezed .bear-eye { transform: scaleY(.44); }
+    .bear-eye, .bear-cheek, .bear-muzzle {
+      transform: var(--feature-shape, none);
+      transition: transform .11s ease-out;
+    }
     .bear-cheek {
       top: 57%;
       width: 13%;
@@ -436,7 +440,7 @@
       content: "";
     }
     .bear-button[data-damage="cracked"] .bear-head {
-      border-radius: 49% 37% 49% 37% / 53% 58% 38% 45%;
+      border-radius: var(--head-shape, 49% 37% 49% 37% / 53% 58% 38% 45%);
     }
     .bear-button[data-damage="crushed"] .bear-head {
       border-radius: 33% 54% 22% 26% / 32% 32% 40% 30%;
@@ -661,6 +665,13 @@
 
     const bearButton = document.querySelector('#bear-button');
     const bearShape = document.querySelector('.bear');
+    const faceFeatures = [
+      [bearShape.querySelector('.bear-eye.left'), .35, .47, .88],
+      [bearShape.querySelector('.bear-eye.right'), .65, .47, .88],
+      [bearShape.querySelector('.bear-cheek.left'), .28, .59, .67],
+      [bearShape.querySelector('.bear-cheek.right'), .72, .59, .67],
+      [bearShape.querySelector('.bear-muzzle'), .50, .63, .73],
+    ];
     const bearCrumbs = document.querySelector('.bear-crumbs');
     const pressureMarks = document.querySelector('.pressure-marks');
     const bearProgress = document.querySelector('#bear-progress');
@@ -671,6 +682,8 @@
     let bearReleaseTimer;
     let bearAnimation;
     let pressStarted;
+    let pressureX = .5;
+    let pressureY = .5;
     let squeezeCount = 0;
     let playOnRelease = false;
 
@@ -726,11 +739,34 @@
       pressureMarks.append(mark);
     }
 
+    function deformFace(x, y, strength) {
+      const left = Math.max(0, .5 - x) * strength * 52;
+      const right = Math.max(0, x - .5) * strength * 52;
+      const top = Math.max(0, .57 - y) * strength * 50;
+      const bottom = Math.max(0, y - .49) * strength * 52;
+      bearButton.style.setProperty('--head-shape', `${46 + left}% ${46 + right}% ${42 + right}% ${42 + left}% / ${54 + top - left}% ${54 + top - right}% ${43 + bottom - right}% ${43 + bottom - left}%`);
+      for (const [feature, featureX, featureY, flattening] of faceFeatures) {
+        const dx = featureX - x;
+        const dy = featureY - y;
+        const near = Math.max(.08, 1 - Math.hypot(dx * 1.1, dy) / .5);
+        const force = near * strength;
+        const shiftX = (dx * 112 + (.5 - x) * 38) * force;
+        const shiftY = (dy * 100 + (.57 - y) * 25) * force;
+        const rotation = (dx * 65 + (.5 - x) * 32) * force;
+        const width = 1 + (Math.abs(dx) > Math.abs(dy) ? -.42 : .22) * force;
+        const height = Math.max(.16, 1 - force * flattening);
+        feature.style.setProperty('--feature-shape', `translate(${shiftX}px, ${shiftY}px) rotate(${rotation}deg) scale(${width}, ${height})`);
+      }
+    }
+
     function squeezeBear(x, y) {
       clearTimeout(bearReleaseTimer);
       pressStarted = performance.now();
+      pressureX = x;
+      pressureY = y;
       squeezeCount += 1;
       leavePressureMark(x, y);
+      deformFace(x, y, 1.25);
       if (squeezeCount >= 4) bearButton.dataset.damage = 'cracked';
       const side = x - .5;
       const height = y - .5;
@@ -776,6 +812,7 @@
         bearButton.classList.remove('is-squeezed');
         bearButton.style.setProperty('--dent', Math.min(.21, squeezeCount * .018));
         const crushed = squeezeCount === pressesToCrush;
+        deformFace(pressureX, pressureY, crushed ? .5 : Math.min(.52, .095 + squeezeCount * .065));
         const height = crushed ? .35 : 1 - squeezeCount * .034;
         const width = 1 + (1 - height) * .17;
         const drop = (1 - height) * 53;
@@ -806,9 +843,10 @@
       playOnRelease = false;
       delete bearButton.dataset.damage;
       bearShape.style.removeProperty('transform');
-      for (const property of ['--dent', '--wear', '--pin-x', '--pin-y']) {
+      for (const property of ['--dent', '--wear', '--pin-x', '--pin-y', '--head-shape']) {
         bearButton.style.removeProperty(property);
       }
+      for (const [feature] of faceFeatures) feature.style.removeProperty('--feature-shape');
       bearButton.disabled = false;
       pressureMarks.replaceChildren();
       bearCrumbs.replaceChildren();
