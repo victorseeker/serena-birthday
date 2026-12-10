@@ -284,6 +284,13 @@
     .squishy-copy p { margin: 10px 0 0; color: #69424a; line-height: 1.7; }
     .squishy-copy #bear-progress { color: #91364b; font-weight: 650; }
     #reset-bear { margin-top: 14px; }
+    .squishy-note {
+      grid-column: 2;
+      margin: -10px 0 4px;
+      color: #69424a;
+      line-height: 1.6;
+      text-align: center;
+    }
     .bear-button, .bear-button:hover, .bear-button:active {
       position: relative;
       display: grid;
@@ -505,6 +512,7 @@
       .intro { margin: 14px 0; }
       .message { margin-top: -1.5em; }
       .squishy-card { grid-template-columns: 1fr; gap: 2px; padding: 25px 24px 14px; text-align: center; }
+      .squishy-note { grid-column: 1; margin: 0 0 10px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -587,6 +595,7 @@
         <span class="bear-bag" aria-hidden="true"><span class="bear-sprinkles"><span>✦</span><span>✿</span><span>✦</span></span></span>
         <span class="bear-crumbs" aria-hidden="true"></span>
       </button>
+      <p class="squishy-note">笑死 虽然没有真的爽 凑合捏捏吧</p>
     </section>
   </main>
   <div class="confetti" aria-hidden="true"></div>
