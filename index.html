@@ -288,7 +288,7 @@
       display: grid;
       width: min(100%, 250px);
       min-height: 0;
-      aspect-ratio: 1.16;
+      aspect-ratio: 1.08;
       place-items: center;
       justify-self: center;
       padding: 0;
@@ -312,15 +312,17 @@
     .bear {
       position: relative;
       display: block;
-      width: 76%;
+      width: 72%;
       aspect-ratio: 1.08;
-      transform-origin: 50% 83%;
-      transition: transform .32s cubic-bezier(.2, 1.75, .52, 1);
+      transform-origin: var(--pin-x, 50%) var(--pin-y, 50%);
+      transform: scale(var(--rest-x, 1), var(--rest-y, 1));
     }
-    .bear-button.is-squeezed .bear {
-      transform: translateY(10%) scale(1.14, .67);
-      transition: transform .13s ease-out;
+    .bear-face {
+      position: absolute;
+      inset: 0;
+      transition: transform .17s ease-out;
     }
+    .is-squeezed .bear-face { transform: translate(var(--face-x, 0px), var(--face-y, 4px)) scale(.9, .84); }
     .bear-ear, .bear-head {
       position: absolute;
       border: 2px solid #9d554a;
@@ -346,7 +348,9 @@
       inset: 18% 3% 6%;
       overflow: hidden;
       border-radius: 46% 46% 42% 42% / 54% 54% 43% 43%;
-      background: linear-gradient(146deg, #f9ca92, #e7a575 58%, #d78f6c);
+      background:
+        radial-gradient(ellipse at var(--pin-x, 50%) var(--pin-y, 50%), rgb(158 89 45 / var(--dent, 0)), transparent 42%),
+        linear-gradient(146deg, #ffdc8c, #efb368 58%, #d78f5d);
     }
     .bear-head::before {
       position: absolute;
@@ -400,7 +404,7 @@
     }
     .bear-cracks {
       inset: 0;
-      opacity: 0;
+      opacity: var(--wear, 0);
       transition: opacity .18s;
     }
     .bear-cracks::before, .bear-cracks::after {
@@ -411,17 +415,51 @@
       content: "";
     }
     .bear-cracks::after { transform: rotate(168deg) scale(.85); }
-    .is-squeezed .bear-cracks { opacity: .9; }
-    .bear-crumbs { position: absolute; inset: 0; pointer-events: none; }
+    .is-squeezed .bear-cracks { opacity: .68; }
+    .bear-bag {
+      position: absolute;
+      z-index: 1;
+      inset: 5% 9% 7%;
+      overflow: hidden;
+      border: 1px solid #bf8e744f;
+      border-radius: 11px 12px 17px 15px;
+      background:
+        radial-gradient(ellipse at var(--pin-x, 50%) var(--pin-y, 50%), #fff8ea78, transparent 31%),
+        repeating-linear-gradient(157deg, transparent 0 22px, #fffafd69 23px 25px, transparent 27px 40px);
+      box-shadow: inset 0 7px 0 #fff8f2a1, inset 0 -5px 0 #fff8f2a1, 1px 4px 7px #b57d6036;
+      transform: rotate(-3deg);
+      transition: transform .18s ease-out;
+      pointer-events: none;
+    }
+    .bear-bag::before {
+      position: absolute;
+      inset: 6% 2%;
+      border-top: 1px dashed #bf9d7c8c;
+      border-bottom: 1px dashed #bf9d7c8c;
+      content: "";
+    }
+    .is-squeezed .bear-bag { transform: skew(var(--bag-angle, 4deg)) scale(.96, .95); }
+    .bear-sprinkles {
+      position: absolute;
+      left: 9%;
+      bottom: 8%;
+      color: #b16b62;
+      font: 1rem/1 system-ui, sans-serif;
+      letter-spacing: .18em;
+      text-shadow: 1px 2px #fff1dc;
+    }
+    .bear-sprinkles span:nth-child(2) { color: #688d78; }
+    .bear-sprinkles span:nth-child(3) { color: #816e97; }
+    .bear-crumbs { position: absolute; z-index: 2; inset: 0; overflow: hidden; border-radius: 35px; pointer-events: none; }
     .bear-crumbs i {
       position: absolute;
-      top: 58%;
-      left: 50%;
+      top: var(--crumb-y);
+      left: var(--crumb-x);
       width: 9px;
       height: 9px;
       border-radius: 2px;
       background: #c47d49;
-      animation: bear-crumb .48s ease-out both;
+      animation: bear-crumb .29s ease-out both;
     }
     @keyframes bear-crumb {
       from { opacity: 1; }
@@ -494,18 +532,21 @@
     <section id="squishy" class="squishy-card card" aria-labelledby="squishy-title">
       <div class="squishy-copy">
         <h2 id="squishy-title">脆皮小熊捏捏</h2>
-        <p>按住小熊，听脆壳咔嚓响。</p>
+        <p>点点耳朵、脸颊和下巴，每一下都会咔嚓响。</p>
       </div>
       <button id="bear-button" class="bear-button" type="button" aria-label="捏一下脆皮小熊">
         <span class="bear" aria-hidden="true">
           <i class="bear-ear"></i><i class="bear-ear"></i>
           <span class="bear-head">
-            <i class="bear-eye left"></i><i class="bear-eye right"></i>
-            <i class="bear-cheek left"></i><i class="bear-cheek right"></i>
-            <span class="bear-muzzle"><i class="bear-nose"></i><i class="bear-mouth"></i></span>
+            <span class="bear-face">
+              <i class="bear-eye left"></i><i class="bear-eye right"></i>
+              <i class="bear-cheek left"></i><i class="bear-cheek right"></i>
+              <span class="bear-muzzle"><i class="bear-nose"></i><i class="bear-mouth"></i></span>
+            </span>
             <i class="bear-cracks"></i>
           </span>
         </span>
+        <span class="bear-bag" aria-hidden="true"><span class="bear-sprinkles"><span>✦</span><span>✿</span><span>✦</span></span></span>
         <span class="bear-crumbs" aria-hidden="true"></span>
       </button>
     </section>
@@ -554,14 +595,17 @@
     });
 
     const bearButton = document.querySelector('#bear-button');
+    const bearShape = document.querySelector('.bear');
     const bearCrumbs = document.querySelector('.bear-crumbs');
     let bearAudio;
     let bearNoise;
     let bearReleaseTimer;
-    let crumbTimer;
+    let bearAnimation;
+    let pressStarted;
+    let squeezeCount = 0;
     let playOnRelease = false;
 
-    function playCrunch() {
+    function playCrunch(position) {
       const Audio = window.AudioContext || window.webkitAudioContext;
       if (!Audio) return;
       bearAudio ??= new Audio();
@@ -574,7 +618,13 @@
       }
       bearAudio.resume().then(() => {
         const start = bearAudio.currentTime;
-        const cracks = [[0, .045, 1950, .37], [.026, .035, 3150, .26], [.064, .038, 2440, .17], [.103, .029, 3950, .12]];
+        const skin = 1800 + position * 1300;
+        const cracks = [
+          [0, .039, skin, .32],
+          [.018, .035, 3900, .23],
+          [.039 + Math.random() * .015, .041, skin * .79, .22],
+          [.073, .054, 3200, .13],
+        ];
         for (const [offset, length, pitch, volume] of cracks) {
           const sound = bearAudio.createBufferSource();
           const filter = bearAudio.createBiquadFilter();
@@ -594,53 +644,93 @@
       }).catch(() => {});
     }
 
-    function squeezeBear() {
+    function squeezeBear(x, y) {
+      clearTimeout(bearReleaseTimer);
+      pressStarted = performance.now();
+      squeezeCount += 1;
+      const side = x - .5;
+      const height = y - .5;
+      bearButton.style.setProperty('--pin-x', x * 100 + '%');
+      bearButton.style.setProperty('--pin-y', y * 100 + '%');
+      bearButton.style.setProperty('--face-x', -side * 27 + 'px');
+      bearButton.style.setProperty('--face-y', -height * 20 + 'px');
+      bearButton.style.setProperty('--bag-angle', -side * 16 + 'deg');
+      bearButton.style.setProperty('--wear', Math.min(.28, squeezeCount * .025));
+      bearButton.style.setProperty('--dent', .38);
       bearButton.classList.add('is-squeezed');
       if (reducedMotion.matches) return;
+      const vertical = Math.abs(height) >= Math.abs(side);
+      const squashed = `translate(${-side * 18}px, ${-height * 18}px) skewX(${side * 15}deg) scale(${vertical ? 1.14 : .72}, ${vertical ? .65 : 1.11})`;
+      bearAnimation?.cancel();
+      bearAnimation = bearShape.animate([
+        { transform: 'scale(1.03, 1.02)' },
+        { transform: squashed },
+      ], { duration: 72, easing: 'cubic-bezier(.18,.88,.42,1)', fill: 'forwards' });
       const crumbs = document.createDocumentFragment();
-      for (let index = 0; index < 9; index += 1) {
+      for (let index = 0; index < 5; index += 1) {
         const crumb = document.createElement('i');
-        const angle = index / 8 * Math.PI;
-        const distance = 65 + Math.random() * 43;
+        const angle = index / 2.5 * Math.PI + Math.random() * .48;
+        const distance = 24 + Math.random() * 27;
+        crumb.style.setProperty('--crumb-x', x * 100 + '%');
+        crumb.style.setProperty('--crumb-y', y * 100 + '%');
         crumb.style.setProperty('--x', Math.cos(angle) * distance + 'px');
-        crumb.style.setProperty('--y', -Math.sin(angle) * distance + 'px');
-        crumb.style.setProperty('--spin', (index - 4) * 60 + 'deg');
+        crumb.style.setProperty('--y', Math.sin(angle) * distance + 'px');
+        crumb.style.setProperty('--spin', (index - 2) * 60 + 'deg');
+        crumb.addEventListener('animationend', () => crumb.remove(), { once: true });
         crumbs.append(crumb);
       }
-      bearCrumbs.replaceChildren(crumbs);
-      clearTimeout(crumbTimer);
-      crumbTimer = setTimeout(() => bearCrumbs.replaceChildren(), 500);
+      bearCrumbs.append(crumbs);
+      while (bearCrumbs.childElementCount > 45) bearCrumbs.firstElementChild.remove();
     }
 
     function releaseBear() {
       clearTimeout(bearReleaseTimer);
-      bearButton.classList.remove('is-squeezed');
+      const remainingPress = Math.max(0, 78 - (performance.now() - pressStarted));
+      bearReleaseTimer = setTimeout(() => {
+        bearButton.classList.remove('is-squeezed');
+        bearButton.style.setProperty('--dent', Math.min(.21, squeezeCount * .018));
+        const height = Math.max(.91, 1 - squeezeCount * .006);
+        bearButton.style.setProperty('--rest-x', 1 + (1 - height) * .55);
+        bearButton.style.setProperty('--rest-y', height);
+        if (reducedMotion.matches) return;
+        const pressed = getComputedStyle(bearShape).transform;
+        bearAnimation?.cancel();
+        bearAnimation = bearShape.animate([
+          { transform: pressed },
+          { transform: `scale(${height}, 1.045)`, offset: .55 },
+          { transform: `scale(${1 + (1 - height) * .55}, ${height})` },
+        ], { duration: 245, easing: 'ease-out' });
+      }, remainingPress);
     }
 
+    let lastHeight = .5;
     bearButton.addEventListener('pointerdown', (event) => {
       if (!event.isPrimary || event.button !== 0) return;
-      clearTimeout(bearReleaseTimer);
       bearButton.setPointerCapture(event.pointerId);
-      squeezeBear();
+      const area = bearButton.getBoundingClientRect();
+      const x = Math.min(.92, Math.max(.08, (event.clientX - area.left) / area.width));
+      lastHeight = Math.min(.92, Math.max(.08, (event.clientY - area.top) / area.height));
+      squeezeBear(x, lastHeight);
       // Browsers such as Safari grant touch audio activation on release.
       playOnRelease = event.pointerType !== 'mouse' && bearAudio?.state !== 'running';
-      if (!playOnRelease) playCrunch();
+      if (!playOnRelease) playCrunch(lastHeight);
     });
     bearButton.addEventListener('pointerup', (event) => {
       if (!event.isPrimary) return;
-      if (playOnRelease) playCrunch();
+      if (playOnRelease) playCrunch(lastHeight);
       playOnRelease = false;
+      releaseBear();
     });
-    bearButton.addEventListener('lostpointercapture', () => {
-      bearReleaseTimer = setTimeout(releaseBear, 120);
+    bearButton.addEventListener('pointercancel', (event) => {
+      if (!event.isPrimary) return;
+      playOnRelease = false;
+      releaseBear();
     });
-    bearButton.addEventListener('pointercancel', releaseBear);
     bearButton.addEventListener('click', (event) => {
       if (event.detail !== 0) return;
-      clearTimeout(bearReleaseTimer);
-      squeezeBear();
-      playCrunch();
-      bearReleaseTimer = setTimeout(releaseBear, 230);
+      squeezeBear(.5, .63);
+      playCrunch(.63);
+      releaseBear();
     });
   </script>
 </body>
