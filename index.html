@@ -282,6 +282,8 @@
       font-size: clamp(1.3rem, 4vw, 2rem);
     }
     .squishy-copy p { margin: 10px 0 0; color: #69424a; line-height: 1.7; }
+    .squishy-copy #bear-progress { color: #91364b; font-weight: 650; }
+    #reset-bear { margin-top: 14px; }
     .bear-button, .bear-button:hover, .bear-button:active {
       position: relative;
       display: grid;
@@ -314,7 +316,6 @@
       width: 72%;
       aspect-ratio: 1.08;
       transform-origin: var(--pin-x, 50%) var(--pin-y, 50%);
-      transform: scale(var(--rest-x, 1), var(--rest-y, 1));
     }
     .bear-face {
       position: absolute;
@@ -350,6 +351,7 @@
       background:
         radial-gradient(ellipse at var(--pin-x, 50%) var(--pin-y, 50%), rgb(158 89 45 / var(--dent, 0)), transparent 42%),
         linear-gradient(146deg, #ffdc8c, #efb368 58%, #d78f5d);
+      transition: border-radius .22s ease-out, background-color .22s ease-out;
     }
     .bear-head::before {
       position: absolute;
@@ -415,6 +417,34 @@
     }
     .bear-cracks::after { transform: rotate(168deg) scale(.85); }
     .is-squeezed .bear-cracks { opacity: .68; }
+    .pressure-marks { position: absolute; inset: 0; pointer-events: none; }
+    .pressure-mark {
+      position: absolute;
+      top: var(--mark-y);
+      left: var(--mark-x);
+      width: var(--mark-size);
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%) rotate(var(--mark-angle));
+      border-radius: 50%;
+      background: radial-gradient(ellipse, #8d4d3557, #af68442b 44%, transparent 70%);
+    }
+    .pressure-mark::after {
+      position: absolute;
+      inset: 8%;
+      background: #7d462c;
+      clip-path: polygon(8% 5%, 36% 36%, 48% 34%, 53% 48%, 78% 55%, 66% 67%, 91% 86%, 60% 72%, 61% 62%, 46% 55%, 41% 44%, 28% 40%);
+      content: "";
+    }
+    .bear-button[data-damage="cracked"] .bear-head {
+      border-radius: 49% 37% 49% 37% / 53% 58% 38% 45%;
+    }
+    .bear-button[data-damage="crushed"] .bear-head {
+      border-radius: 33% 54% 22% 26% / 32% 32% 40% 30%;
+      clip-path: polygon(0 38%, 7% 13%, 15% 18%, 24% 7%, 35% 14%, 44% 0, 54% 18%, 67% 9%, 72% 26%, 88% 9%, 94% 27%, 100% 44%, 97% 79%, 87% 90%, 67% 98%, 31% 100%, 4% 84%);
+    }
+    .bear-button[data-damage="crushed"] .bear-face { transform: translate(-10%, 10%) rotate(-12deg) scale(.78, .54); opacity: .73; }
+    .bear-button[data-damage="crushed"] .bear-ear { transform: scale(.68) rotate(-25deg); }
+    .bear-button:disabled { cursor: default; }
     .bear-bag {
       position: absolute;
       z-index: 1;
@@ -533,7 +563,9 @@
     <section id="squishy" class="squishy-card card" aria-labelledby="squishy-title" hidden>
       <div class="squishy-copy">
         <h2 id="squishy-title" tabindex="-1">脆皮小熊捏捏</h2>
-        <p>点点耳朵、脸颊和下巴，每一下都会咔嚓响。</p>
+        <p>连点几下，把小熊的脆壳捏碎。</p>
+        <p id="bear-progress" role="status" hidden></p>
+        <button id="reset-bear" type="button" hidden>再来一只 🐻</button>
       </div>
       <button id="bear-button" class="bear-button" type="button" aria-label="捏一下脆皮小熊">
         <span class="bear" aria-hidden="true">
@@ -545,6 +577,7 @@
               <span class="bear-muzzle"><i class="bear-nose"></i><i class="bear-mouth"></i></span>
             </span>
             <i class="bear-cracks"></i>
+            <span class="pressure-marks"></span>
           </span>
         </span>
         <span class="bear-bag" aria-hidden="true"><span class="bear-sprinkles"><span>✦</span><span>✿</span><span>✦</span></span></span>
@@ -629,57 +662,76 @@
     const bearButton = document.querySelector('#bear-button');
     const bearShape = document.querySelector('.bear');
     const bearCrumbs = document.querySelector('.bear-crumbs');
+    const pressureMarks = document.querySelector('.pressure-marks');
+    const bearProgress = document.querySelector('#bear-progress');
+    const resetBearButton = document.querySelector('#reset-bear');
+    const pressesToCrush = 12;
     let bearAudio;
-    let bearNoise;
+    let crunchSound;
     let bearReleaseTimer;
     let bearAnimation;
     let pressStarted;
     let squeezeCount = 0;
     let playOnRelease = false;
 
-    function playCrunch(position) {
+    function makeCrunch(context) {
+      const sampleRate = context.sampleRate;
+      const buffer = context.createBuffer(1, Math.ceil(sampleRate * .119), sampleRate);
+      const samples = buffer.getChannelData(0);
+      const snaps = [[0, .91, 136], [.012, .56, 175], [.027, .65, 166], [.046, .44, 207], [.062, .36, 214], [.081, .23, 228]];
+      let seed = 78129;
+      let lowNoise = 0;
+      let peak = 0;
+      for (let index = 0; index < samples.length; index += 1) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        const noise = seed / 2147483648 - 1;
+        lowNoise += .23 * (noise - lowNoise);
+        const time = index / sampleRate;
+        let wave = 0;
+        for (const [start, strength, pitch] of snaps) {
+          const age = time - start;
+          if (age < 0 || age > .027) continue;
+          const attack = Math.min(1, age / .0007);
+          const crack = (.78 * (noise - lowNoise) + .53 * lowNoise) * Math.exp(-age * 250);
+          const body = Math.sin(2 * Math.PI * age * (pitch - 1150 * age)) * Math.exp(-age * 170) * .42;
+          wave += attack * (crack + body) * strength;
+        }
+        samples[index] = wave;
+        peak = Math.max(peak, Math.abs(wave));
+      }
+      for (let index = 0; index < samples.length; index += 1) samples[index] *= .82 / peak;
+      return buffer;
+    }
+
+    function playCrunch() {
       const Audio = window.AudioContext || window.webkitAudioContext;
       if (!Audio) return;
       bearAudio ??= new Audio();
-      if (!bearNoise) {
-        bearNoise = bearAudio.createBuffer(1, Math.ceil(bearAudio.sampleRate * .08), bearAudio.sampleRate);
-        const samples = bearNoise.getChannelData(0);
-        for (let index = 0; index < samples.length; index += 1) {
-          samples[index] = Math.random() * 2 - 1;
-        }
-      }
+      crunchSound ??= makeCrunch(bearAudio);
       bearAudio.resume().then(() => {
-        const start = bearAudio.currentTime;
-        const skin = 1800 + position * 1300;
-        const cracks = [
-          [0, .039, skin, .32],
-          [.018, .035, 3900, .23],
-          [.039 + Math.random() * .015, .041, skin * .79, .22],
-          [.073, .054, 3200, .13],
-        ];
-        for (const [offset, length, pitch, volume] of cracks) {
-          const sound = bearAudio.createBufferSource();
-          const filter = bearAudio.createBiquadFilter();
-          const envelope = bearAudio.createGain();
-          const onset = start + offset;
-          sound.buffer = bearNoise;
-          filter.type = 'bandpass';
-          filter.frequency.value = pitch * (.91 + Math.random() * .18);
-          filter.Q.value = .72;
-          envelope.gain.setValueAtTime(.001, onset);
-          envelope.gain.exponentialRampToValueAtTime(volume, onset + .002);
-          envelope.gain.exponentialRampToValueAtTime(.001, onset + length);
-          sound.connect(filter).connect(envelope).connect(bearAudio.destination);
-          sound.start(onset);
-          sound.stop(onset + length);
-        }
+        const sound = bearAudio.createBufferSource();
+        sound.buffer = crunchSound;
+        sound.connect(bearAudio.destination);
+        sound.start();
       }).catch(() => {});
+    }
+
+    function leavePressureMark(x, y) {
+      const mark = document.createElement('i');
+      mark.className = 'pressure-mark';
+      mark.style.setProperty('--mark-x', Math.min(88, Math.max(12, (x - .14) * 140)) + '%');
+      mark.style.setProperty('--mark-y', Math.min(88, Math.max(9, (y - .22) * 145)) + '%');
+      mark.style.setProperty('--mark-size', Math.min(64, 19 + squeezeCount * 4) + '%');
+      mark.style.setProperty('--mark-angle', (squeezeCount * 49 % 130 - 65) + 'deg');
+      pressureMarks.append(mark);
     }
 
     function squeezeBear(x, y) {
       clearTimeout(bearReleaseTimer);
       pressStarted = performance.now();
       squeezeCount += 1;
+      leavePressureMark(x, y);
+      if (squeezeCount >= 4) bearButton.dataset.damage = 'cracked';
       const side = x - .5;
       const height = y - .5;
       bearButton.style.setProperty('--pin-x', x * 100 + '%');
@@ -692,16 +744,18 @@
       bearButton.classList.add('is-squeezed');
       if (reducedMotion.matches) return;
       const vertical = Math.abs(height) >= Math.abs(side);
-      const squashed = `translate(${-side * 18}px, ${-height * 18}px) skewX(${side * 15}deg) scale(${vertical ? 1.14 : .72}, ${vertical ? .65 : 1.11})`;
+      const collapse = squeezeCount / pressesToCrush * .21;
+      const squashed = `translate(${-side * 26}px, ${-height * 18 + collapse * 30}px) skewX(${side * 19}deg) scale(${vertical ? 1.14 : .65}, ${(vertical ? .60 : 1.02) - collapse})`;
       bearAnimation?.cancel();
       bearAnimation = bearShape.animate([
-        { transform: 'scale(1.03, 1.02)' },
+        { transform: bearShape.style.transform || 'scale(1.03, 1.02)' },
         { transform: squashed },
       ], { duration: 72, easing: 'cubic-bezier(.18,.88,.42,1)', fill: 'forwards' });
       const crumbs = document.createDocumentFragment();
-      for (let index = 0; index < 5; index += 1) {
+      const crumbCount = squeezeCount === pressesToCrush ? 16 : 7;
+      for (let index = 0; index < crumbCount; index += 1) {
         const crumb = document.createElement('i');
-        const angle = index / 2.5 * Math.PI + Math.random() * .48;
+        const angle = index / crumbCount * 2 * Math.PI + Math.random() * .48;
         const distance = 24 + Math.random() * 27;
         crumb.style.setProperty('--crumb-x', x * 100 + '%');
         crumb.style.setProperty('--crumb-y', y * 100 + '%');
@@ -721,35 +775,64 @@
       bearReleaseTimer = setTimeout(() => {
         bearButton.classList.remove('is-squeezed');
         bearButton.style.setProperty('--dent', Math.min(.21, squeezeCount * .018));
-        const height = Math.max(.91, 1 - squeezeCount * .006);
-        bearButton.style.setProperty('--rest-x', 1 + (1 - height) * .55);
-        bearButton.style.setProperty('--rest-y', height);
-        if (reducedMotion.matches) return;
+        const crushed = squeezeCount === pressesToCrush;
+        const height = crushed ? .35 : 1 - squeezeCount * .034;
+        const width = 1 + (1 - height) * .17;
+        const drop = (1 - height) * 53;
+        const restingShape = `translateY(${drop}px) scale(${width}, ${height})`;
         const pressed = getComputedStyle(bearShape).transform;
         bearAnimation?.cancel();
+        bearShape.style.transform = restingShape;
+        if (crushed) {
+          bearButton.dataset.damage = 'crushed';
+          bearButton.disabled = true;
+          bearProgress.hidden = false;
+          bearProgress.textContent = '咔嚓！脆壳捏碎啦。';
+          resetBearButton.hidden = false;
+        }
+        if (reducedMotion.matches) return;
         bearAnimation = bearShape.animate([
           { transform: pressed },
-          { transform: `scale(${height}, 1.045)`, offset: .55 },
-          { transform: `scale(${1 + (1 - height) * .55}, ${height})` },
-        ], { duration: 245, easing: 'ease-out' });
+          { transform: `translateY(${drop * .88}px) scale(${width - .04}, ${height + .085})`, offset: .57 },
+          { transform: restingShape },
+        ], { duration: 195, easing: 'ease-out' });
       }, remainingPress);
     }
 
-    let lastHeight = .5;
+    resetBearButton.addEventListener('click', () => {
+      clearTimeout(bearReleaseTimer);
+      bearAnimation?.cancel();
+      squeezeCount = 0;
+      playOnRelease = false;
+      delete bearButton.dataset.damage;
+      bearShape.style.removeProperty('transform');
+      for (const property of ['--dent', '--wear', '--pin-x', '--pin-y']) {
+        bearButton.style.removeProperty(property);
+      }
+      bearButton.disabled = false;
+      pressureMarks.replaceChildren();
+      bearCrumbs.replaceChildren();
+      bearProgress.hidden = true;
+      bearProgress.textContent = '';
+      resetBearButton.hidden = true;
+      bearButton.focus();
+    });
+
     bearButton.addEventListener('pointerdown', (event) => {
-      if (!event.isPrimary || event.button !== 0) return;
+      if (!event.isPrimary || event.button !== 0 || squeezeCount >= pressesToCrush) return;
       bearButton.setPointerCapture(event.pointerId);
       const area = bearButton.getBoundingClientRect();
       const x = Math.min(.92, Math.max(.08, (event.clientX - area.left) / area.width));
-      lastHeight = Math.min(.92, Math.max(.08, (event.clientY - area.top) / area.height));
-      squeezeBear(x, lastHeight);
+      const y = Math.min(.92, Math.max(.08, (event.clientY - area.top) / area.height));
+      squeezeBear(x, y);
       // Browsers such as Safari grant touch audio activation on release.
       playOnRelease = event.pointerType !== 'mouse' && bearAudio?.state !== 'running';
-      if (!playOnRelease) playCrunch(lastHeight);
+      if (!playOnRelease) playCrunch();
     });
     bearButton.addEventListener('pointerup', (event) => {
       if (!event.isPrimary) return;
-      if (playOnRelease) playCrunch(lastHeight);
+      if (playOnRelease) playCrunch();
+      if (event.pointerType !== 'mouse' && squeezeCount <= pressesToCrush) navigator.vibrate?.(squeezeCount === pressesToCrush ? 29 : 15);
       playOnRelease = false;
       releaseBear();
     });
@@ -759,9 +842,9 @@
       releaseBear();
     });
     bearButton.addEventListener('click', (event) => {
-      if (event.detail !== 0) return;
+      if (event.detail !== 0 || squeezeCount >= pressesToCrush) return;
       squeezeBear(.5, .63);
-      playCrunch(.63);
+      playCrunch();
       releaseBear();
     });
   </script>
