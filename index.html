@@ -677,6 +677,9 @@
     const bearProgress = document.querySelector('#bear-progress');
     const resetBearButton = document.querySelector('#reset-bear');
     const pressesToCrush = 8;
+    const crunchBytes = fetch('./crunch.wav')
+      .then((response) => response.ok ? response.arrayBuffer() : null)
+      .catch(() => null);
     let bearAudio;
     let crunchSound;
     let bearReleaseTimer;
@@ -687,43 +690,16 @@
     let squeezeCount = 0;
     let playOnRelease = false;
 
-    function makeCrunch(context) {
-      const sampleRate = context.sampleRate;
-      const buffer = context.createBuffer(1, Math.ceil(sampleRate * .119), sampleRate);
-      const samples = buffer.getChannelData(0);
-      const snaps = [[0, .91, 136], [.012, .56, 175], [.027, .65, 166], [.046, .44, 207], [.062, .36, 214], [.081, .23, 228]];
-      let seed = 78129;
-      let lowNoise = 0;
-      let peak = 0;
-      for (let index = 0; index < samples.length; index += 1) {
-        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-        const noise = seed / 2147483648 - 1;
-        lowNoise += .23 * (noise - lowNoise);
-        const time = index / sampleRate;
-        let wave = 0;
-        for (const [start, strength, pitch] of snaps) {
-          const age = time - start;
-          if (age < 0 || age > .027) continue;
-          const attack = Math.min(1, age / .0007);
-          const crack = (.78 * (noise - lowNoise) + .53 * lowNoise) * Math.exp(-age * 250);
-          const body = Math.sin(2 * Math.PI * age * (pitch - 1150 * age)) * Math.exp(-age * 170) * .42;
-          wave += attack * (crack + body) * strength;
-        }
-        samples[index] = wave;
-        peak = Math.max(peak, Math.abs(wave));
-      }
-      for (let index = 0; index < samples.length; index += 1) samples[index] *= .82 / peak;
-      return buffer;
-    }
-
     function playCrunch() {
       const Audio = window.AudioContext || window.webkitAudioContext;
       if (!Audio) return;
       bearAudio ??= new Audio();
-      crunchSound ??= makeCrunch(bearAudio);
-      bearAudio.resume().then(() => {
+      const ready = bearAudio.resume();
+      crunchSound ??= crunchBytes.then((bytes) => bytes && bearAudio.decodeAudioData(bytes));
+      Promise.all([ready, crunchSound]).then(([, buffer]) => {
+        if (!buffer) return;
         const sound = bearAudio.createBufferSource();
-        sound.buffer = crunchSound;
+        sound.buffer = buffer;
         sound.connect(bearAudio.destination);
         sound.start();
       }).catch(() => {});
