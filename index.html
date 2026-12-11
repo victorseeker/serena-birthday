@@ -317,6 +317,7 @@
       font-size: clamp(1.3rem, 4vw, 2rem);
     }
     .squishy-copy p { margin: 10px 0 0; color: #69424a; line-height: 1.7; }
+    .squishy-copy .iphone-sound-hint { color: #804555; font-size: .875rem; }
     .squishy-copy #bear-progress { color: #91364b; font-weight: 650; }
     #reset-bear { margin-top: 14px; }
     .squishy-note {
@@ -620,6 +621,7 @@
       <div class="squishy-copy">
         <h2 id="squishy-title" tabindex="-1">脆皮小熊捏捏</h2>
         <p>连点几下，把小熊的脆壳捏碎。</p>
+        <p id="iphone-sound-hint" class="iphone-sound-hint" hidden>🔊 听不到脆响？请关闭 iPhone 静音模式，再试一下。</p>
         <p id="bear-progress" role="status" hidden></p>
         <button id="reset-bear" type="button" hidden>再来一只 🐻</button>
       </div>
@@ -654,6 +656,8 @@
     const confetti = document.querySelector('.confetti');
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     let confettiTimer;
+
+    document.querySelector('#iphone-sound-hint').hidden = !/\biPhone\b/i.test(navigator.userAgent);
 
     function finishCandles() {
       cake.classList.add('unlit');
